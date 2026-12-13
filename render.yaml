@@ -1,0 +1,24 @@
+services:
+  - type: web
+    runtime: static
+    name: under25-dsce
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    autoDeployTrigger: commit
+    routes:
+      # Single-page app: let React Router handle deep links like /gallery/some-event
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+    # Add VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY / VITE_SUPABASE_BUCKET in the
+    # Render dashboard when the Supabase project is ready. Without them the site runs in demo mode.
